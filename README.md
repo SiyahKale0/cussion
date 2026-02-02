@@ -1,50 +1,122 @@
-# Welcome to your Expo app 👋
+# Cussion
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Kişiler hakkında anonim veya açık yorumlar bırakabileceğiniz sosyal platform. Dijital hatıra defteri.
 
-## Get started
+## Ozellikler
 
-1. Install dependencies
+- Kimlik dogrulama (Firebase Auth)
+- Profil olusturma (3 gorsel + biyografi)
+- Anonim veya isimli yorum birakma
+- Gercek zamanli yorum akisi
+- Minimalist arayuz
 
-   ```bash
-   npm install
-   ```
+## Teknolojiler
 
-2. Start the app
+- React Native / Expo SDK 54
+- Expo Router
+- Firebase Realtime Database
+- Firebase Authentication
+- TypeScript
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Kurulum
 
 ```bash
-npm run reset-project
+npm install
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Firebase Yapilandirmasi
 
-## Learn more
+`.env.example` dosyasini `.env` olarak kopyala ve Firebase bilgilerini doldur:
 
-To learn more about developing your project with Expo, look at the following resources:
+```
+EXPO_PUBLIC_FIREBASE_API_KEY=your_api_key
+EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
+EXPO_PUBLIC_FIREBASE_DATABASE_URL=https://your_project.firebasedatabase.app
+EXPO_PUBLIC_FIREBASE_PROJECT_ID=your_project_id
+EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET=your_project.appspot.com
+EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
+EXPO_PUBLIC_FIREBASE_APP_ID=your_app_id
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Firebase Console ayarlari:
 
-## Join the community
+Authentication: Email/Password aktif et
 
-Join our community of developers creating universal apps.
+Realtime Database kurallari:
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```json
+{
+  "rules": {
+    "profiles": {
+      "$profileId": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid == $profileId",
+        "commentCount": {
+          ".write": "auth != null"
+        }
+      }
+    },
+    "comments": {
+      "$profileId": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
+    }
+  }
+}
+```
+
+## Baslatma
+
+```bash
+npx expo start
+```
+
+## Proje Yapisi
+
+```
+app/
+  (tabs)/
+    index.tsx      - Profil listesi
+    create.tsx     - Profil olusturma
+    me.tsx         - Kullanicinin profili
+  profile/
+    [id].tsx       - Profil detay
+  settings.tsx     - Hesap ayarlari
+
+components/
+  ui/              - UI bilesenleri
+  cards/           - Kart bilesenleri
+  CommentForm.tsx  - Yorum formu
+  ImageGrid.tsx    - Fotograf gridi
+
+providers/
+  AuthProvider.tsx - Auth context
+  ToastProvider.tsx - Bildirim sistemi
+
+lib/
+  firebase.ts      - Firebase config
+  utils.ts         - Yardimci fonksiyonlar
+```
+
+## Veritabani Yapisi
+
+```
+/profiles/{userId}
+  displayName: string
+  bio: string
+  imagesBase64: string[]
+  commentCount: number
+  createdAt: number
+
+/comments/{profileId}/{commentId}
+  authorUid: string | null
+  authorDisplayName: string
+  text: string
+  isAnonymous: boolean
+  createdAt: number
+```
+
+## Lisans
+
+MIT
