@@ -48,8 +48,8 @@ Realtime Database kurallari:
 {
   "rules": {
     "profiles": {
+      ".read": "auth != null",
       "$profileId": {
-        ".read": "auth != null",
         ".write": "auth != null && auth.uid == $profileId",
         "commentCount": {
           ".write": "auth != null"
